@@ -21,7 +21,7 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-rootProject.name = 'jei-chain-craft'
+rootProject.name = 'emi-craft-chain'
 include('common')
 include('fabric')
 include('neoforge')

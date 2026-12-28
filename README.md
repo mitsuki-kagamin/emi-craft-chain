@@ -1,93 +1,82 @@
-# JEI Chain Craft
+# EMI Craft Chain
 
-Minecraft 26.2 addon for JEI, on NeoForge and Fabric.
+Minecraft 26.2 (Fabric) addon: hover any item, press `C`, and a recursive
+crafting chain opens — what you already have, what still needs crafting, and
+what base resources to gather. On a crafting table it can execute the whole
+chain for you.
 
-Branches: `main` targets the latest Minecraft version (26.2). Older versions live on their own branch (`1.21.1`).
+This is a fork of **[JEI Chain Craft](https://github.com/tidic84/jei-chain-craft) by Tidic**,
+adapted for setups where **PF-EMI** is the recipe viewer.
 
-Hover any item, press `C`. A recursive crafting chain opens — what's already in your inventory, what's still missing, in what order to craft. On a crafting table — or a storage-network crafting terminal (Tom's Simple Storage, Refined Storage) — click *Execute chain* and it runs the whole thing for you.
+## Why this fork exists
 
-The point: modpacks where figuring out "what do I actually need to farm" takes ten clicks through JEI.
+Upstream reads crafting recipes only from JEI's recipe manager. With PF-EMI
+installed that lookup is nearly empty (EMI handles crafting recipes itself;
+in our case JEI exposed `scanned=28` crafting recipes total), so every tree
+came up empty. This fork merges recipes from three sources, deduplicated by
+recipe id:
+
+1. the PF-EMI synced recipe map (`dev.emi.emi.EmiPort#getRecipeMap()`,
+   accessed reflectively — no compile-time dependency on EMI; on a PF-EMI
+   server this is the full server map),
+2. the client level's own recipe manager (full in singleplayer),
+3. the JEI crafting lookup (upstream behaviour, kept as a fallback).
+
+Placement still goes through JEI's recipe transfer (the "+" action), so
+executing a chain works the same as upstream.
 
 ## Use
 
-- Press `C` while hovering an item. Works on:
-  - any slot in your inventory or in a container,
-  - JEI recipe views,
-  - JEI's right-side ingredient list,
-  - JEI's bookmarks.
-- The quantity field is what you want to **craft**, not the total to have. `qty = 2` with one already in your pack means crafting 2 more, ending with 3.
-- Open a crafting table (or a supported crafting terminal, see [Compatibility](#compatibility)) and click *Execute chain*. Ingredients are placed through JEI's recipe transfer (the same action as JEI's `+` button), so nothing beyond JEI is needed on the server. Crafts are batched, so long chains take seconds, not minutes.
-- Click *Pin* to copy the base-resource list onto an HUD overlay (top-left). Counts update live as you collect items; a row goes grey + struck through when it's satisfied.
+- Press `C` while hovering an item:
+  - any slot in your inventory or a container,
+  - JEI recipe views, JEI's right-side ingredient list, JEI bookmarks.
+- The quantity field is what you want to **craft**, not the total to have.
+  `qty = 2` with one already in your pack means crafting 2 more, ending with 3.
+- Open a crafting table (or your inventory) and click **Execute chain**.
+  Don't close the menu mid-run; reopen and click again to resume.
+- Click **Pin** to copy the base-resource list onto an HUD overlay (top-left).
+- A `+N` badge means other recipes produce that item — click to choose.
+  A `#N` badge is a tag ingredient with variants — click to pick one.
+- The hotkey is rebindable in Options → Controls → EMI Craft Chain.
 
-A `+N` badge next to a node means there are other recipes producing that item. Click the badge to choose one — the choice sticks for that item until you close the game (or click *Reset prefs*).
+Only shaped/shapeless crafting-table recipes are chained. Smelting,
+stonecutting, smithing and modded machines (e.g. Create mixers/presses) stay
+as leaf resources. Inherited upstream integrations (Tom's Simple Storage
+crafting terminal, Refined Storage crafting grid) are unchanged.
 
-The hotkey is rebindable in Options → Controls → JEI Chain Craft.
+## Localization & GUI
 
-## Compatibility
+- Localizations: English (`en_us`, upstream), French (`fr_fr`, upstream),
+  Russian (`ru_ru`, added in this fork).
+- The tree/picker screens are restyled after EMI's default look: light
+  vanilla-style window panel, inset areas, bevelled item slots, dark text.
 
-Optional integrations, detected at runtime. None of these mods is required: without them, the mod just skips the integration.
+## Installation
 
-| Mod | Supported menu | What you get |
-| --- | --- | --- |
-| [Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage) | Crafting Terminal | Execute chains from the terminal. Ingredients come from the storage network, crafted items go back into it. The tree counts items stored in the network. |
-| [Refined Storage 2](https://www.curseforge.com/minecraft/mc-mods/refined-storage) | Crafting Grid | Same as Tom's: execute from the grid, ingredients pulled from the network (then your inventory), results sent back, network stock counted in the tree. |
+Drop the jar into `mods/`. Requires Minecraft 26.2, Fabric Loader, Fabric API
+and JEI. EMI (PF-EMI) is recommended — on servers where JEI's crafting lookup
+is empty it is the source that makes the chain work.
 
-Notes:
-- On storage terminals, batch size is limited by what the network holds, so the crafted count stays exact even when ingredients run low.
-- Refined Storage: only the Crafting Grid is supported (the plain and portable grids have no crafting). Items with components (enchantments, custom data…) are not counted in the network stock.
-- If a mod renames its menu classes, the integration silently stops matching and *Execute chain* reports that no handler was found.
+## Building
 
-## Scope
-
-Crafting recipes only — shaped and shapeless, 2x2 or 3x3.
-
-Not included by design: smelting, blasting, smoking, campfire cooking, stonecutting, smithing. The tool is for *recursive crafting*, not for automating every transformation in the game. Ores that need a furnace stay as leaves with status MISSING.
-
-Modded machines aren't supported out of the box either, but the public registry `CraftHandlerRegistry.register(handler)` lets other mods plug in their own container menus. A handler only needs two methods — place the ingredients, take the output — and can optionally opt into batching. The executor does the timing. The Tom's and Refined Storage handlers in `executor/handlers/compat/` are working examples.
-
-## Known gaps
-
-- JEI must also be installed on the server (always the case in singleplayer). Since Minecraft 1.21.2 the server no longer sends recipes to the client; JEI syncs them, and the mod reads and places recipes through JEI.
-- Recipe preferences are in-memory. They don't survive a game restart.
-- Tag ingredients (e.g. `#planks`) default to an item you already own, else the first item of the tag. Click the `#N` badge on the node to pick another one; like recipe choices, this is in-memory only.
-- Execution stops if you close the crafting menu mid-run. Re-open and click Execute again to resume from where the planner left off (it walks the same tree, so already-crafted items now show as HAVE).
-
-## Versions
-
-- Minecraft 26.2 (Java 25)
-- JEI 30.32.0.221
-
-| Loader | Version |
-| --- | --- |
-| NeoForge | 26.2.0.88 |
-| Fabric | Loader 0.19.5, Fabric API 0.160.0+26.2 |
-
-For Minecraft 1.21.1, use the `1.21.1` branch.
-
-Integrations were reverse-engineered against Tom's Simple Storage 1.21-2.3.2 and Refined Storage (NeoForge) 2.0.9. On 26.2, placement goes through each mod's own JEI transfer handler; the network-stock readers have not been re-checked against their 26.x releases.
-
-## Build
-
-JDK 25.
+JDK 25:
 
 ```
-./gradlew build
+./gradlew :fabric:build
 ```
 
-One jar per loader:
-- NeoForge: `neoforge/build/libs/`
-- Fabric: `fabric/build/libs/`
+The jar lands in `fabric/build/libs/`.
 
-(The `-sources` jars are not mods.)
+## Credits
 
-Drop the one matching your loader next to JEI in your `mods/`. Fabric also needs Fabric API.
-
-Project layout (same approach as JEI and the MultiLoader template — one branch per Minecraft version, all loaders in that branch):
-- `common/` — all the mod logic, compiled against vanilla Minecraft only.
-- `neoforge/`, `fabric/` — entry points that wire `common` to each loader's events.
-
-Dev clients: `./gradlew :neoforge:runClient` (game dir `neoforge/run-neoforge/`) and `./gradlew :fabric:runClient` (game dir `fabric/run-fabric/`).
+- **JEI Chain Craft (original mod)** — [Tidic](https://github.com/tidic84).
+  The tree planner, executor, screens and handlers are his work; this fork
+  keeps the original MIT license and copyright (see `LICENSE`).
+- **EMI fork, PF-EMI recipe source, Russian localization, EMI-style GUI** —
+  [Mitsuki Kagamin](https://github.com/mitsuki-kagamin).
+- Thanks to the EMI / PF-EMI, JEI and Fabric teams — EMI's synced recipe map
+  is what makes this work on servers where JEI's crafting lookup is empty.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE` (original copyright retained).

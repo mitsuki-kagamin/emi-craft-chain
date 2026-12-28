@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="${neoforge_loader_version_range}"
 license="${license}"
-issueTrackerURL="https://github.com/tidic84/jei-chain-craft/issues"
+issueTrackerURL="https://github.com/mitsuki-kagamin/emi-craft-chain/issues"
 
 [[mods]]
 modId="${mod_id}"

@@ -7,19 +7,22 @@
     "authors": [
         "${mod_author}"
     ],
+    "contributors": [
+        "Tidic (original JEI Chain Craft)"
+    ],
     "contact": {
-        "sources": "https://github.com/tidic84/jei-chain-craft",
-        "issues": "https://github.com/tidic84/jei-chain-craft/issues"
+        "sources": "https://github.com/mitsuki-kagamin/emi-craft-chain",
+        "issues": "https://github.com/mitsuki-kagamin/emi-craft-chain/issues"
     },
     "license": "${license}",
     "environment": "client",
     "accessWidener": "${mod_id}.accesswidener",
     "entrypoints": {
         "client": [
-            "fr.tidic.jeichaincraft.fabric.JEIChainCraftFabric"
+            "cc.mitsuki.emicraftchain.fabric.EmiCraftChainFabric"
         ],
         "jei_mod_plugin": [
-            "fr.tidic.jeichaincraft.jei.JEIChainCraftPlugin"
+            "cc.mitsuki.emicraftchain.jei.EmiCraftChainPlugin"
         ]
     },
     "depends": {

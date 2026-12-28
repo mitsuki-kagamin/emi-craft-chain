@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0+emi.1 — EMI Craft Chain fork (Mitsuki Kagamin)
+
+- Renamed to **EMI Craft Chain** (`emi_craft_chain`), package
+  `cc.mitsuki.emicraftchain`. Credits: original mod by Tidic (MIT, retained).
+- **PF-EMI recipe source**: crafting recipes are now merged from the PF-EMI
+  synced recipe map (reflective, no compile-time EMI dependency), the client
+  recipe manager, and the JEI lookup, deduplicated by id. Fixes empty trees
+  (`scanned=28`) in PF-EMI setups where JEI's crafting lookup is nearly empty.
+- **Russian localization** (`ru_ru`) added; English/French upstream strings kept.
+- **EMI-style GUI**: tree and picker screens restyled after EMI's default
+  window (light panel, insets, bevelled slots, dark text).
+
 ## 0.3.0
 
 ### Added
