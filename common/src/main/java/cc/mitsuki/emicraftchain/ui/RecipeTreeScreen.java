@@ -224,8 +224,6 @@ public class RecipeTreeScreen extends Screen {
 
         super.extractRenderState(g, mouseX, mouseY, partial);
 
-        // EMI-style window panel behind everything (widgets render on top).
-        EmiPanelStyle.drawPanel(g, 6, 6, this.width - 12, this.height - 12);
         drawHeader(g);
         Row hovered = drawTree(g, mouseX, mouseY);
         drawSidebar(g);
@@ -237,12 +235,21 @@ public class RecipeTreeScreen extends Screen {
         }
     }
 
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractBackground(g, mouseX, mouseY, partial);
+        // EMI-style window + dark header bar. Extracted before widgets,
+        // so buttons and the quantity box stay on top and visible.
+        EmiPanelStyle.drawPanel(g, 6, 6, this.width - 12, this.height - 12);
+        g.fill(7, 7, this.width - 7, 30, EmiPanelStyle.HEADER_BAR);
+    }
+
     private void drawHeader(GuiGraphicsExtractor g) {
-        g.centeredText(font, this.title, this.width / 2, 13, EmiPanelStyle.TEXT);
+        g.centeredText(font, this.title, this.width / 2, 13, EmiPanelStyle.HEADER_TEXT);
         // Qty label to the left of the EditBox
         if (quantityBox != null) {
             g.text(font, Component.translatable("emi_craft_chain.screen.tree.quantity"),
-                    quantityBox.getX() - 26, 13, EmiPanelStyle.TEXT);
+                    quantityBox.getX() - 26, 13, EmiPanelStyle.HEADER_TEXT, false);
         }
     }
 
@@ -329,7 +336,7 @@ public class RecipeTreeScreen extends Screen {
         // Expand/collapse triangle for non-leaves
         if (!row.node.isLeaf()) {
             String tri = row.node.expanded ? "v" : ">";
-            g.text(font, tri, xOff + STRIPE_WIDTH + 4, y + 8, EmiPanelStyle.TEXT_MUTED);
+            g.text(font, tri, xOff + STRIPE_WIDTH + 4, y + 8, EmiPanelStyle.TEXT_MUTED, false);
         }
 
         // Item icon on a vanilla-style slot bevel
@@ -341,30 +348,30 @@ public class RecipeTreeScreen extends Screen {
 
         // Label + count (root count is localized; sub-rows are plain numbers)
         String label = row.node.target.getHoverName().getString();
-        g.text(font, label, xOff + TEXT_OFFSET, y + 4, EmiPanelStyle.TEXT);
+        g.text(font, label, xOff + TEXT_OFFSET, y + 4, EmiPanelStyle.TEXT, false);
         if (row.node.isRoot) {
             Component rootCount = row.node.have > 0
                     ? Component.translatable("emi_craft_chain.screen.tree.status.root",
                             row.node.needed, row.node.have)
                     : Component.translatable("emi_craft_chain.screen.tree.count", row.node.needed);
-            g.text(font, rootCount, xOff + TEXT_OFFSET, y + 14, color);
+            g.text(font, rootCount, xOff + TEXT_OFFSET, y + 14, color, false);
         } else {
             g.text(font, row.node.have + " / " + row.node.needed,
-                    xOff + TEXT_OFFSET, y + 14, color);
+                    xOff + TEXT_OFFSET, y + 14, color, false);
         }
 
         if (row.node.alternatives > 0) {
             String alt = "+" + row.node.alternatives;
             int altX = xOff + ALT_INDICATOR_X_OFFSET;
             g.fill(altX, y + 4, altX + ALT_INDICATOR_WIDTH, y + ROW_HEIGHT - 4, 0xFF1A3A60);
-            g.text(font, alt, altX + 4, y + 8, 0xFF80C0FF);
+            g.text(font, alt, altX + 4, y + 8, 0xFF80C0FF, false);
         }
 
         if (row.node.hasIngredientChoice()) {
             int tagX = xOff + TAG_INDICATOR_X_OFFSET;
             g.fill(tagX, y + 4, tagX + TAG_INDICATOR_WIDTH, y + ROW_HEIGHT - 4, 0xFF603A1A);
             g.text(font, "#" + row.node.ingredientOptions.size(),
-                    tagX + 4, y + 8, 0xFFFFC080);
+                    tagX + 4, y + 8, 0xFFFFC080, false);
         }
     }
 
@@ -373,12 +380,12 @@ public class RecipeTreeScreen extends Screen {
         int y = HEADER_HEIGHT;
         EmiPanelStyle.drawInset(g, x - 4, y - 2, SIDEBAR_WIDTH - 4, this.height - ACTION_BAR_HEIGHT - y + 4);
         g.text(font, Component.translatable("emi_craft_chain.screen.tree.base_resources"),
-                x, y, EmiPanelStyle.TEXT);
+                x, y, EmiPanelStyle.TEXT, false);
 
         List<CraftPlanner.BaseResource> resources = CraftPlanner.baseResources(root);
         if (resources.isEmpty()) {
             g.text(font, Component.translatable("emi_craft_chain.screen.tree.no_base_resources"),
-                    x, y + 14, EmiPanelStyle.TEXT_MUTED);
+                    x, y + 14, EmiPanelStyle.TEXT_MUTED, false);
             return;
         }
 
@@ -388,7 +395,7 @@ public class RecipeTreeScreen extends Screen {
             g.item(res.stack(), x, row);
             g.itemDecorations(font, res.stack(), x, row);
             int color = res.missing() == 0 ? 0xFF2E8B2E : 0xFFC02020;
-            g.text(font, res.have() + "/" + res.needed(), x + 22, row + 4, color);
+            g.text(font, res.have() + "/" + res.needed(), x + 22, row + 4, color, false);
             row += 20;
             if (row > this.height - ACTION_BAR_HEIGHT - 4) break;
         }
@@ -417,7 +424,7 @@ public class RecipeTreeScreen extends Screen {
             g.fill(statusX, barTop, statusX + barW, barTop + barH, EmiPanelStyle.SLOT_BG);
             int fill = (int) (barW * (prog / (float) total));
             g.fill(statusX, barTop, statusX + fill, barTop + barH, 0xFF3FA33F);
-            g.text(font, counter, statusX + barW + 6, barTop - 1, EmiPanelStyle.TEXT);
+            g.text(font, counter, statusX + barW + 6, barTop - 1, EmiPanelStyle.TEXT, false);
         } else if (!statusLine.getString().isEmpty()) {
             int color = active != null && active.state() == CraftExecutor.State.ABORTED
                     ? 0xFFC02020
@@ -427,7 +434,7 @@ public class RecipeTreeScreen extends Screen {
             if (font.width(text) > maxW) {
                 text = font.plainSubstrByWidth(text, Math.max(0, maxW - font.width("..."))) + "...";
             }
-            g.text(font, text, statusX, statusY, color);
+            g.text(font, text, statusX, statusY, color, false);
         }
     }
 

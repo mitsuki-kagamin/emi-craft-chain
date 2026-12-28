@@ -15,8 +15,11 @@ public final class EmiPanelStyle {
     public static final int INSET_BG = 0xFFE4E4E4;
     public static final int SLOT_BG = 0xFF8B8B8B;
     public static final int SLOT_SHADOW = 0xFF373737;
-    public static final int TEXT = 0xFF3F3F3F;
-    public static final int TEXT_MUTED = 0xFF6B6B6B;
+    public static final int TEXT = 0xFF222222;
+    public static final int TEXT_MUTED = 0xFF555555;
+    /** Dark header strip like EMI's recipe-screen category bar. */
+    public static final int HEADER_BAR = 0xFF3B3B3B;
+    public static final int HEADER_TEXT = 0xFFFFFFFF;
 
     private EmiPanelStyle() {}
 

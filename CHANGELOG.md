@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0+emi.2
+
+- GUI fix: window panel is now drawn in `extractBackground` (before widgets)
+  instead of over them — buttons and the quantity box are visible again.
+- Flat (shadowless) dark text on the light panel and an EMI-style dark
+  header bar, so labels stay readable.
+
 ## 0.4.0+emi.1 — EMI Craft Chain fork (Mitsuki Kagamin)
 
 - Renamed to **EMI Craft Chain** (`emi_craft_chain`), package

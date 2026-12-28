@@ -55,11 +55,17 @@ public class RecipePickerScreen extends Screen {
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractBackground(g, mouseX, mouseY, partial);
+        EmiPanelStyle.drawPanel(g, 6, 6, this.width - 12, this.height - 12);
+        g.fill(7, 7, this.width - 7, 26, EmiPanelStyle.HEADER_BAR);
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         super.extractRenderState(g, mouseX, mouseY, partial);
 
-        EmiPanelStyle.drawPanel(g, 6, 6, this.width - 12, this.height - 12);
-        g.centeredText(font, this.title, this.width / 2, 8, EmiPanelStyle.TEXT);
+        g.centeredText(font, this.title, this.width / 2, 10, EmiPanelStyle.HEADER_TEXT);
 
         int listX = 16;
         int listY = 28 - scroll;
@@ -87,7 +93,7 @@ public class RecipePickerScreen extends Screen {
         g.itemDecorations(font, target, x + 4, y + 4);
 
         // Recipe id
-        g.text(font, RecipeLookup.idOf(holder).toString(), x + 26, y + 6, EmiPanelStyle.TEXT);
+        g.text(font, RecipeLookup.idOf(holder).toString(), x + 26, y + 6, EmiPanelStyle.TEXT, false);
 
         // Ingredients strip, each on a slot bevel
         int ingX = x + 26;

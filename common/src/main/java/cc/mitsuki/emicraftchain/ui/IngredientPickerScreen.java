@@ -52,15 +52,21 @@ public class IngredientPickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        super.extractRenderState(g, mouseX, mouseY, partial);
-
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractBackground(g, mouseX, mouseY, partial);
         EmiPanelStyle.drawPanel(g, 6, 6, this.width - 12, this.height - 12);
+        g.fill(7, 7, this.width - 7, 30, EmiPanelStyle.HEADER_BAR);
         // Inset behind the whole option grid.
         int gridW0 = Math.min(options.size(), COLS) * CELL;
         int gridH0 = ((options.size() + COLS - 1) / COLS) * CELL;
         EmiPanelStyle.drawInset(g, gridLeft() - 4, gridTop() - 4, gridW0 + 8, gridH0 + 8);
-        g.centeredText(font, this.title, this.width / 2, 16, EmiPanelStyle.TEXT);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractRenderState(g, mouseX, mouseY, partial);
+
+        g.centeredText(font, this.title, this.width / 2, 16, EmiPanelStyle.HEADER_TEXT);
 
         int left = gridLeft();
         int top = gridTop();
