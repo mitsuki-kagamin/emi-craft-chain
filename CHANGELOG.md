@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0+emi.3
+
+- **Craft from any EMI-supported menu**: new generic executor handler that
+  fills the grid through EMI's own recipe handlers (reflective dispatch via
+  `EmiRecipeFiller.handlers`), so chains now execute inside e.g. the
+  Sophisticated Backpacks crafting upgrade instead of reporting
+  "open a crafting table first". The container screen the chain was opened
+  from is captured and handed to EMI's craft context.
+- The inventory analyzer now also counts the storage slots of an open
+  Sophisticated backpack, so items in the backpack show as owned.
+
 ## 0.4.0+emi.2
 
 - GUI fix: window panel is now drawn in `extractBackground` (before widgets)

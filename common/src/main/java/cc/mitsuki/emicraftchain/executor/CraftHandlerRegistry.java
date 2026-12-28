@@ -1,5 +1,6 @@
 package cc.mitsuki.emicraftchain.executor;
 
+import cc.mitsuki.emicraftchain.executor.handlers.EmiMenuCraftingHandler;
 import cc.mitsuki.emicraftchain.executor.handlers.VanillaCraftingHandler;
 import cc.mitsuki.emicraftchain.executor.handlers.compat.RefinedStorageCraftingGridHandler;
 import cc.mitsuki.emicraftchain.executor.handlers.compat.TomsCraftingTerminalHandler;
@@ -27,6 +28,9 @@ public final class CraftHandlerRegistry {
         register(new TomsCraftingTerminalHandler());
         register(new RefinedStorageCraftingGridHandler());
         register(new VanillaCraftingHandler());
+        // Generic fallback: any other menu EMI can fill (e.g. Sophisticated
+        // Backpacks crafting upgrade) goes through EMI's own handler.
+        register(new EmiMenuCraftingHandler());
     }
 
     private CraftHandlerRegistry() {}
